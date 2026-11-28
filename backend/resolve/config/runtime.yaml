@@ -1,0 +1,62 @@
+model:
+  provider: ollama
+  name: "qwen3:4b"
+  base_url: "http://127.0.0.1:11434"
+
+  parameters:
+    temperature: 0.2
+    top_p: 0.9
+    num_ctx: 4096
+    num_predict: 1024
+    think: false
+
+  timeout_seconds: 120
+  max_retries: 2
+  keep_alive: "5m"
+
+planning:
+  max_steps: 12
+  max_replans: 3
+  max_iterations: 20
+  structured_output: true
+  validate_dependencies: true
+
+execution:
+  enabled: true
+  require_authorization: true
+  verify_outcomes: true
+  enabled_skills: [warranty]
+  poll_interval_s: 1.0
+  default_max_actions: 8
+  default_timeout_s: 90
+
+sandbox:
+  # Evidence is accepted only from these exact origins (scheme://host:port).
+  allowed_origins:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+
+evidence:
+  require_live: true   # mock fixtures can never satisfy a milestone when true
+
+documents:
+  directory: "data/documents"   # document_refs resolve to <directory>/<ref>.pdf
+  max_bytes: 5000000
+  max_pages: 5
+
+intelligence:
+  enabled: true
+  max_prompt_chars: 2000
+
+memory:
+  enabled: true
+  provider: sqlite
+  database_path: "data/resolve.db"   # relative to the repository root
+
+logging:
+  enabled: true
+  level: INFO
+
+development:
+  debug: false
+  offline_inference: true
