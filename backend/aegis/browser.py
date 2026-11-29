@@ -2,12 +2,14 @@
 import base64
 import hashlib
 import http.client
+import io
 import json
 import socket
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from threading import Lock
+from time import monotonic
 from urllib.parse import urlencode, urlsplit
 from uuid import uuid4
 
@@ -96,6 +98,70 @@ class _Forwarder:
                 self.socket = None
 
 
+
+class _InterruptibleReader(io.RawIOBase):
+    """Poll receive operations even when cross-thread shutdown does not wake a read."""
+    def __init__(self, sock, forwarder):
+        super().__init__()
+        self._sock = sock
+        self._forwarder = forwarder
+        self._timeout = sock.gettimeout()
+        # Keep the socket alive if HTTPConnection closes its own reference after
+        # reading headers. The ordinary HTTPResponse file would do the same.
+        self._reference = None
+        self._reference = sock.makefile("rb", buffering=0)
+        try:
+            sock.settimeout(0.2)
+        except BaseException:
+            self._reference.close()
+            raise
+
+    def readable(self):
+        return True
+
+    def _check_stopped(self):
+        with self._forwarder.lock:
+            if self._forwarder.stopped:
+                raise Denied("TASK_KILLED")
+
+    def readinto(self, buffer):
+        self._check_stopped()
+        if not buffer:
+            return 0
+        deadline = monotonic() + self._timeout
+        while True:
+            self._check_stopped()
+            try:
+                count = self._sock.recv_into(buffer)
+            except TimeoutError:
+                self._check_stopped()
+                if monotonic() >= deadline:
+                    raise
+                continue  # Poll the same read; never resend the HTTP request.
+            self._check_stopped()
+            return count
+
+    def close(self):
+        if not self.closed:
+            try:
+                if self._reference is not None:
+                    self._reference.close()
+            finally:
+                super().close()
+
+
+class _ResponseSocket:
+    """Supply an interruptible binary stream to the standard HTTP parser."""
+    def __init__(self, sock, forwarder):
+        self.sock = sock
+        self.forwarder = forwarder
+
+    def makefile(self, mode):
+        if mode != "rb":
+            raise ValueError("Expected HTTP response stream")
+        return io.BufferedReader(_InterruptibleReader(self.sock, self.forwarder))
+
+
 def _one_hop(request, forwarder, check_active):
     """Explicit method, path, headers and bytes. No redirect handler, cookies or retries."""
     url = urlsplit(request.action.target)
@@ -107,6 +173,8 @@ def _one_hop(request, forwarder, check_active):
         headers = {"Content-Type": request.media} if request.media else {}
         check_active()  # Connecting or negotiating TLS may have taken time.
         conn.request(request.method, path, request.body if request.item else None, headers)
+        conn.response_class = lambda sock, *args, **kwargs: http.client.HTTPResponse(
+            _ResponseSocket(sock, forwarder), *args, **kwargs)
         with conn.getresponse() as response:
             if 300 <= response.status < 400:
                 raise Denied("REDIRECT_STOPPED")
