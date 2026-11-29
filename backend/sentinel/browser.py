@@ -1,6 +1,7 @@
 """Playwright Chromium manager: task-isolated contexts, DOM capture, and accessibility snapshots."""
 from __future__ import annotations
 
+import asyncio
 import os
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,10 @@ class BrowserContextManager:
     def _ensure_browser(self) -> Browser:
         if self._browser is None or not self._browser.is_connected():
             if self._playwright is None:
+                try:
+                    asyncio.set_event_loop(None)
+                except Exception:
+                    pass
                 self._playwright = sync_playwright().start()
             launch_args: dict[str, Any] = {"headless": self.headless}
             if self.chromium_executable:
@@ -239,3 +244,7 @@ class BrowserContextManager:
             except Exception:
                 pass
             self._playwright = None
+            try:
+                asyncio.set_event_loop(None)
+            except Exception:
+                pass
