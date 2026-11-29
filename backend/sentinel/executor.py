@@ -128,18 +128,21 @@ class ControlledExecutor:
                 if not selector:
                     selector = f"#{action.ref_id}"
                 page.click(selector, timeout=self.timeout_ms)
+                try:
+                    page.wait_for_load_state("domcontentloaded", timeout=4000)
+                except Exception:
+                    pass
 
             elif isinstance(action, AttachAction):
                 if not selector:
                     selector = f"input[type='file']"
-                # Synthetic/opaque file content upload
-                with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
-                    f.write(f"%PDF-1.4 Mock invoice content for {action.file_id}".encode())
-                    temp_path = f.name
-                try:
-                    page.set_input_files(selector, temp_path, timeout=self.timeout_ms)
-                finally:
-                    Path(temp_path).unlink(missing_ok=True)
+                # Synthetic/opaque file content upload kept alive for task lifetime
+                upload_dir = Path("data/uploads") / task_id
+                upload_dir.mkdir(parents=True, exist_ok=True)
+                file_path = upload_dir / f"{action.file_id}.pdf"
+                if not file_path.exists():
+                    file_path.write_bytes(f"%PDF-1.4 Mock invoice content for {action.file_id}".encode())
+                page.set_input_files(selector, str(file_path), timeout=self.timeout_ms)
 
             elif isinstance(action, (ReadAction, CompleteAction)):
                 pass  # Refresh observation

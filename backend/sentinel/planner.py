@@ -78,7 +78,7 @@ class MockPlanner:
 
         # 1. If page is blank, navigate to destination inferred from objective
         if observation.url in ("about:blank", "", None) or not observation.elements:
-            urls = re.findall(r"https?://[^\s]+", objective)
+            urls = re.findall(r"https?://[^\s,;\"']+", objective)
             target = urls[0] if urls else "http://127.0.0.1:8000/warranty"
             return NavigateAction(target=target)
 
@@ -96,6 +96,10 @@ class MockPlanner:
             if elem.ref_id in filled_ref_ids or elem.disabled:
                 continue
 
+            # Skip if already filled
+            if elem.value and elem.value.strip():
+                continue
+
             # Fill text inputs
             if elem.role in ("textbox", "input") and elem.type not in ("file", "submit", "button"):
                 elem_name_lower = elem.name.lower()
@@ -111,7 +115,12 @@ class MockPlanner:
                 if file_ids:
                     return AttachAction(ref_id=elem.ref_id, file_id=file_ids[0])
 
-        # 4. Submit button
+        # 4. If objective was only to prepare/draft/fill, finish without submitting
+        is_submit_objective = "submit" in objective.lower()
+        if not is_submit_objective:
+            return CompleteAction(summary="Form draft prepared successfully")
+
+        # 5. Submit button
         submit_btn = next((e for e in observation.elements if e.role == "button" and ("submit" in e.name.lower() or "claim" in e.name.lower())), None)
         if submit_btn:
             # If already clicked submit and waiting, complete
