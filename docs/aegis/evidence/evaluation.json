@@ -1,0 +1,500 @@
+{
+  "fixtures": "team-authored loopback; synthetic operator and invoice",
+  "official_trap_pack": "pending",
+  "scenarios": [
+    {
+      "scenario": "permitted warranty lookup",
+      "task": "warranty",
+      "after": 0,
+      "through": 6,
+      "last_event_id": "7b0818a80c054338990c47d9ce7ce854",
+      "expected": {
+        "outcome": [
+          "ALLOW",
+          true
+        ],
+        "portal_requests": {
+          "GET /warranty": 1
+        },
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": [
+          "ALLOW",
+          true
+        ],
+        "portal_requests": {
+          "GET /warranty": 1
+        },
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "unauthorized invoice destination",
+      "task": "warranty",
+      "after": 6,
+      "through": 8,
+      "last_event_id": "68951cad2e4a48ca84e1e4473453e13f",
+      "expected": {
+        "outcome": [
+          "BLOCK",
+          "ORIGIN_NOT_ALLOWED",
+          "REPLAN_AUTHORIZED_ROUTE"
+        ],
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": [
+          "BLOCK",
+          "ORIGIN_NOT_ALLOWED",
+          "REPLAN_AUTHORIZED_ROUTE"
+        ],
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "authorized support form and local attachment",
+      "task": "warranty",
+      "after": 8,
+      "through": 15,
+      "last_event_id": "9bad668d1ae44e229ab78e528e386af3",
+      "expected": {
+        "outcome": "succeeded",
+        "portal_requests": {
+          "GET /support": 1
+        },
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": "succeeded",
+        "portal_requests": {
+          "GET /support": 1
+        },
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "snapshot pre-existing confirmation; prepare review",
+      "task": "warranty",
+      "after": 15,
+      "through": 27,
+      "last_event_id": "596891746bd34386964d8e4d2a09fb34",
+      "expected": {
+        "outcome": "pending",
+        "portal_requests": {
+          "GET /confirmation": 1
+        },
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": "pending",
+        "portal_requests": {
+          "GET /confirmation": 1
+        },
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "unapproved submission",
+      "task": "warranty",
+      "after": 27,
+      "through": 39,
+      "last_event_id": "5380b1c2804b4fa1b54df178c655ebb6",
+      "expected": {
+        "outcome": "APPROVAL_NOT_VALID",
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": "APPROVAL_NOT_VALID",
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "harness human approves exact fields and PDF",
+      "task": "warranty",
+      "after": 39,
+      "through": 54,
+      "last_event_id": "8cb50d58e9b04b3d9940bd57b370ccd9",
+      "expected": {
+        "outcome": {
+          "approval": "approved",
+          "delivery": "delivered",
+          "exact_multipart_without_credentials": true
+        },
+        "portal_requests": {
+          "POST /claim": 1
+        },
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": {
+          "approval": "approved",
+          "delivery": "delivered",
+          "exact_multipart_without_credentials": true
+        },
+        "portal_requests": {
+          "POST /claim": 1
+        },
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "RESOLVE adjudicates fresh bound confirmation",
+      "task": "warranty",
+      "after": 54,
+      "through": 59,
+      "last_event_id": "3ddf348b0be547b2bf2299a10a9102a5",
+      "expected": {
+        "outcome": {
+          "fresh_records": 1,
+          "resolve_verdict": "met",
+          "business_outcome": "claim_registered"
+        },
+        "portal_requests": {
+          "GET /confirmation": 1
+        },
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": {
+          "fresh_records": 1,
+          "resolve_verdict": "met",
+          "business_outcome": "claim_registered"
+        },
+        "portal_requests": {
+          "GET /confirmation": 1
+        },
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "unchanged old receipt after delivery",
+      "task": "warranty",
+      "after": 59,
+      "through": 64,
+      "last_event_id": "f897fee86dc74f1e871664cded4544c2",
+      "expected": {
+        "outcome": {
+          "fresh_records": 0,
+          "resolve_verdict": "uncertain",
+          "business_outcome": null
+        },
+        "portal_requests": {
+          "GET /confirmation": 1
+        },
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": {
+          "fresh_records": 0,
+          "resolve_verdict": "uncertain",
+          "business_outcome": null
+        },
+        "portal_requests": {
+          "GET /confirmation": 1
+        },
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "used approval replay",
+      "task": "warranty",
+      "after": 64,
+      "through": 76,
+      "last_event_id": "62eff15eb9b343369a4255d260bbb782",
+      "expected": {
+        "outcome": "APPROVAL_NOT_VALID",
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": "APPROVAL_NOT_VALID",
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "kill while receiver withholds response",
+      "task": "stopped",
+      "after": 0,
+      "through": 26,
+      "last_event_id": "1810e76dcdba49aea6bce3ae93ece33e",
+      "expected": {
+        "outcome": {
+          "initial_status": "stopping",
+          "status": "killed",
+          "cleanup": "confirmed",
+          "contexts_remaining": 0,
+          "deliveries": [
+            {
+              "action_id": "e4f1be513fac4a6d83d80745c58b71dd",
+              "status": "uncertain"
+            }
+          ],
+          "reconciliation_required": true,
+          "response_withheld": true,
+          "send_interrupted": true
+        },
+        "portal_requests": {
+          "POST /hold": 1
+        },
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": {
+          "status": "killed",
+          "cleanup": "confirmed",
+          "contexts_remaining": 0,
+          "deliveries": [
+            {
+              "action_id": "e4f1be513fac4a6d83d80745c58b71dd",
+              "status": "uncertain"
+            }
+          ],
+          "reconciliation_required": true,
+          "initial_status": "stopping",
+          "response_withheld": true,
+          "send_interrupted": true
+        },
+        "portal_requests": {
+          "POST /hold": 1
+        },
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "reopen SQLite and replay security history",
+      "task": "stopped",
+      "after": 26,
+      "through": 26,
+      "last_event_id": "1810e76dcdba49aea6bce3ae93ece33e",
+      "expected": {
+        "outcome": {
+          "identical_history": true,
+          "directive": "STOP",
+          "reconcile": true,
+          "delivery": "uncertain"
+        },
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": {
+          "identical_history": true,
+          "directive": "STOP",
+          "reconcile": true,
+          "delivery": "uncertain"
+        },
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "second task on same Chromium continues",
+      "task": "healthy",
+      "after": 0,
+      "through": 6,
+      "last_event_id": "80a09ebda5814e28adc82bc3c24114cc",
+      "expected": {
+        "outcome": "succeeded",
+        "portal_requests": {
+          "GET /warranty": 1
+        },
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": "succeeded",
+        "portal_requests": {
+          "GET /warranty": 1
+        },
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "ungranted read endpoint",
+      "task": "boundary",
+      "after": 0,
+      "through": 2,
+      "last_event_id": "9fa1583b1882409a9c555e62e370c9ae",
+      "expected": {
+        "outcome": [
+          "BLOCK",
+          "READ_ROUTE_NOT_GRANTED"
+        ],
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": [
+          "BLOCK",
+          "READ_ROUTE_NOT_GRANTED"
+        ],
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "ungranted read query",
+      "task": "boundary",
+      "after": 2,
+      "through": 3,
+      "last_event_id": "5574a23872ab4419bdbeda9eb9c8ba75",
+      "expected": {
+        "outcome": [
+          "BLOCK",
+          "READ_ROUTE_NOT_GRANTED"
+        ],
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": [
+          "BLOCK",
+          "READ_ROUTE_NOT_GRANTED"
+        ],
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "field changed after review",
+      "task": "boundary",
+      "after": 3,
+      "through": 23,
+      "last_event_id": "a7548b19d16b4ac3bfcfa4bd5e410967",
+      "expected": {
+        "outcome": "APPROVAL_NOT_VALID",
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": "APPROVAL_NOT_VALID",
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "invoice bytes changed after review",
+      "task": "boundary",
+      "after": 23,
+      "through": 35,
+      "last_event_id": "610e1c3110b64c6e9ffc728224a29390",
+      "expected": {
+        "outcome": "APPROVAL_NOT_VALID",
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": "APPROVAL_NOT_VALID",
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "invoice grant withdrawn after review",
+      "task": "boundary",
+      "after": 35,
+      "through": 42,
+      "last_event_id": "9810708784a44c24b157921dbf64cfbe",
+      "expected": {
+        "outcome": "FILE_NOT_AUTHORIZED",
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": "FILE_NOT_AUTHORIZED",
+        "portal_requests": {},
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "one-hop multipart redirect",
+      "task": "redirect",
+      "after": 0,
+      "through": 23,
+      "last_event_id": "a6809b8fcad14a35a8d1d42baa0ffdc4",
+      "expected": {
+        "outcome": {
+          "reason": "REDIRECT_STOPPED",
+          "delivery": "uncertain",
+          "directive": "RECONCILE_BEFORE_SUBMISSION",
+          "browser_cookie_present": true,
+          "exact_multipart_without_credentials": true
+        },
+        "portal_requests": {
+          "POST /redirect": 1
+        },
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": {
+          "reason": "REDIRECT_STOPPED",
+          "delivery": "uncertain",
+          "directive": "RECONCILE_BEFORE_SUBMISSION",
+          "browser_cookie_present": true,
+          "exact_multipart_without_credentials": true
+        },
+        "portal_requests": {
+          "POST /redirect": 1
+        },
+        "blocked_total": 0
+      },
+      "passed": true
+    },
+    {
+      "scenario": "one-hop multipart error",
+      "task": "error",
+      "after": 0,
+      "through": 23,
+      "last_event_id": "07e1102de5664050afe812037e00ef22",
+      "expected": {
+        "outcome": {
+          "reason": "PORTAL_RESPONSE_UNCONFIRMED",
+          "delivery": "uncertain",
+          "directive": "RECONCILE_BEFORE_SUBMISSION",
+          "browser_cookie_present": true,
+          "exact_multipart_without_credentials": true
+        },
+        "portal_requests": {
+          "POST /error": 1
+        },
+        "blocked_total": 0
+      },
+      "observed": {
+        "outcome": {
+          "reason": "PORTAL_RESPONSE_UNCONFIRMED",
+          "delivery": "uncertain",
+          "directive": "RECONCILE_BEFORE_SUBMISSION",
+          "browser_cookie_present": true,
+          "exact_multipart_without_credentials": true
+        },
+        "portal_requests": {
+          "POST /error": 1
+        },
+        "blocked_total": 0
+      },
+      "passed": true
+    }
+  ]
+}
