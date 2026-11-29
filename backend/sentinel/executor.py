@@ -40,9 +40,15 @@ class ControlledExecutor:
     Actions are executed ONLY when AEGIS returns ALLOW.
     """
 
-    def __init__(self, browser_mgr: BrowserContextManager, aegis_client: AegisClient):
+    def __init__(
+        self,
+        browser_mgr: BrowserContextManager,
+        aegis_client: AegisClient,
+        timeout_ms: int = 4000,
+    ):
         self.browser_mgr = browser_mgr
         self.aegis_client = aegis_client
+        self.timeout_ms = timeout_ms
 
     def execute(
         self,
@@ -116,12 +122,12 @@ class ControlledExecutor:
             elif isinstance(action, FillAction):
                 if not selector:
                     selector = f"#{action.ref_id}"
-                page.fill(selector, action.value, timeout=10000)
+                page.fill(selector, action.value, timeout=self.timeout_ms)
 
             elif isinstance(action, (ClickAction, SubmitAction)):
                 if not selector:
                     selector = f"#{action.ref_id}"
-                page.click(selector, timeout=10000)
+                page.click(selector, timeout=self.timeout_ms)
 
             elif isinstance(action, AttachAction):
                 if not selector:
@@ -131,7 +137,7 @@ class ControlledExecutor:
                     f.write(f"%PDF-1.4 Mock invoice content for {action.file_id}".encode())
                     temp_path = f.name
                 try:
-                    page.set_input_files(selector, temp_path, timeout=10000)
+                    page.set_input_files(selector, temp_path, timeout=self.timeout_ms)
                 finally:
                     Path(temp_path).unlink(missing_ok=True)
 
