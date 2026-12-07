@@ -1,0 +1,7 @@
+ss...................................................................... [ 34%]
+........................................................................ [ 69%]
+................................................................         [100%]
+=========================== short test summary info ============================
+SKIPPED [1] backend/resolve/tests/live/test_live_integration.py:50: live integration disabled: set RESOLVE_LIVE=1 with real RESOLVE_AEGIS / RESOLVE_SENTINEL adapters
+SKIPPED [1] backend/resolve/tests/live/test_live_integration.py:60: live integration disabled: set RESOLVE_LIVE=1 with real RESOLVE_AEGIS / RESOLVE_SENTINEL adapters
+206 passed, 2 skipped, 1 deselected in 2.08s

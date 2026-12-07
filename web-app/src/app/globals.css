@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", "Inter", "Segoe UI Variable", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #e6e8ed;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 46%),
+    radial-gradient(circle at 88% 12%, rgba(248, 250, 252, 0.85) 0%, rgba(248, 250, 252, 0) 44%),
+    radial-gradient(circle at 50% 95%, rgba(212, 217, 226, 0.65) 0%, rgba(212, 217, 226, 0) 55%),
+    linear-gradient(145deg, #f3f4f6 0%, #e7e9ef 50%, #dbe0e7 100%);
+  background-attachment: fixed;
+  color: #0f172a;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.015em;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-slide-up {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,51 @@
+name: warranty
+description: Consumer warranty claim skill (first supported execution skill).
+supported_goals: [prepare_draft, file_claim]
+
+# Ordered milestones per goal. Kinds map 1:1 to frozen v1 browser objective kinds.
+goals:
+  prepare_draft: [read_policy, locate_form, prepare_draft]
+  file_claim: [read_policy, locate_form, prepare_draft, submit_claim, lookup_status]
+
+# Milestones the model may propose to drop. Everything else is mandatory.
+optional_milestones: [locate_form]
+
+# Capabilities actually implemented in Python. Only these may be dispatched.
+# Filing requires a trusted AEGIS authorization lookup adapter at runtime.
+implemented_capabilities: [read_policy, locate_form, prepare_draft, submit_claim, lookup_status]
+
+milestone_text:
+  read_policy:
+    title: Read the warranty policy
+    objective: Open the warranty policy page on the allowed portal and return its URL and an excerpt of the policy terms.
+    expected_evidence: [page_excerpt]
+  locate_form:
+    title: Locate the warranty claim form
+    objective: Find the warranty claim form on the allowed portal without entering or submitting any data, and return its URL.
+    expected_evidence: [form_state]
+  prepare_draft:
+    title: Prepare and save the claim draft
+    objective: Fill the claim form with the referenced facts, save it as a draft, and reopen the saved draft.
+    expected_evidence: [draft_view]
+  submit_claim:
+    title: File the claim
+    objective: Submit the verified saved draft only via AEGIS exact-action approval; never repeat filing. Return action_id and decision_id.
+    expected_evidence: [receipt]
+  lookup_status:
+    title: Look up the claim status
+    objective: Read-only lookup of the claim status and receipt for this order and saved draft. Never submit or mutate data.
+    expected_evidence: [receipt]
+
+# Facts that must exist (from the user or a document) before a kind may be dispatched.
+required_facts:
+  read_policy: []
+  locate_form: []
+  prepare_draft: [product_name, order_id, purchase_date, requested_remedy]
+  submit_claim: [product_name, order_id, purchase_date, requested_remedy]
+  lookup_status: [order_id]
+
+fact_questions:
+  product_name: What is the product name or model?
+  order_id: What is the order number on the invoice?
+  purchase_date: What was the purchase date?
+  requested_remedy: What outcome do you want (repair, replacement or refund)?
